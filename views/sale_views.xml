@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_order_form_add_property_summary" model="ir.ui.view">
+    <field name="name">sale.order.form.add.property.summary</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form"/>
+    <field name="arch" type="xml">
+     <xpath expr="//field[@name='journal_id']" position="after">
+
+            <field name="property_id" invisible="1"/>
+          <field name="hide_property_fields" invisible="1"/>
+          <field name="property_created" invisible="1"/>
+          <field name="is_resell_order" invisible="1"/>
+
+      </xpath>
+        <xpath expr="//button[@id='send_proforma']" position="after">
+<button name="action_create_property" string="Create Property" type="object" class="oe_highlight" invisible="property_created or hide_property_fields or is_resell_order"/></xpath>
+         <!-- All other buttons hidden UNTIL property_created -->
+
+
+
+   <!-- Send by Email -->
+    <xpath expr="//button[@id='send_by_email_primary']" position="attributes">
+      <attribute name="invisible">(not property_created and not hide_property_fields and not is_resell_order) or state != 'draft'</attribute>
+    </xpath>
+
+    <!-- Send Pro-Forma -->
+    <xpath expr="//button[@id='send_proforma_primary']" position="attributes">
+      <attribute name="invisible">(not property_created and not hide_property_fields and not is_resell_order) or state != 'draft'</attribute>
+    </xpath>
+
+    <!-- Confirm (the non-id variant you targeted) -->
+    <xpath expr="//button[@name='action_confirm' and not(@id='action_confirm')]" position="attributes">
+      <attribute name="invisible">(not property_created and not hide_property_fields and not is_resell_order) or state != 'draft'</attribute>
+    </xpath>
+
+    <!-- Preview -->
+    <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
+      <attribute name="invisible">(not property_created and not hide_property_fields and not is_resell_order) or state != 'draft'</attribute>
+    </xpath>
+
+    </field>
+  </record>
+      <record id="view_order_form_inherit_property_fields_in_lines" model="ir.ui.view">
+    <field name="name">sale.order.form.property.fields.in.lines</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form"/>
+    <field name="arch" type="xml">
+
+      <!-- Add columns in the order lines tree (inline) -->
+      <xpath expr="//field[@name='order_line']/tree/field[@name='price_unit']" position="before">
+        <field name="property_selling_price" readonly="1" force_save="1" column_invisible="parent.hide_property_fields"/>
+        <field name="property_commission_percent" readonly="1" force_save="1" column_invisible="parent.hide_property_fields"/>
+      </xpath>
+
+      <!-- Add fields in the order line FORM view as well -->
+      <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="before">
+        <field name="property_selling_price" readonly="1" force_save="1" invisible="parent.hide_property_fields"/>
+        <field name="property_commission_percent" readonly="1" force_save="1" invisible="parent.hide_property_fields"/>
+      </xpath>
+
+    </field>
+  </record>
+</odoo>

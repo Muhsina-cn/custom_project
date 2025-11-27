@@ -1,0 +1,375 @@
+<odoo>
+    <record id="action_property" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">real.estate.property</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+
+    <record id="view_property_form" model="ir.ui.view">
+        <field name="name">real.estate.property.form</field>
+        <field name="model">real.estate.property</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_resell_form"
+                            type="object"
+                            string="Resell Property"
+                            class="btn-primary"
+                            icon="fa-refresh"
+                            help="Create a resell entry and quotation for this property."
+                            invisible="status != 'sold'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="available,reserved,sold"/>
+<!--                     <button-->
+<!--                    name="action_open_xls_wizard"-->
+<!--                    type="object"-->
+<!--                    string="Print XLS"-->
+<!--                    class="btn-primary"/>-->
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_resell_history"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-history"
+                        invisible="history_count ==0">
+                            <field name="history_count" widget="statinfo" string="History"/>
+                        </button>
+
+                        <button type="object"
+                                name="action_view_sale_orders"
+                                class="oe_stat_button"
+                                icon="fa-shopping-cart"
+                        invisible="sale_order_count ==0">
+                            <field name="sale_order_count" widget="statinfo" string="Orders"/>
+                        </button>
+
+                        <button type="object"
+                                name="action_view_invoices"
+                                class="oe_stat_button"
+                                icon="fa-file-text"
+                         invisible="invoice_count ==0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+
+                        <button name="open_document"
+                                context="{'default_property_id': active_id}"
+                                class="oe_stat_button"
+                                icon="fa-files-o"
+                                type="object"
+                                groups="quicksol_estate.group_sh_project_document">
+                            <field name="document_count" widget="statinfo" string="Documents"/>
+                        </button>
+
+                        <button type="object"
+                                name="action_view_agent_commission_bills"
+                                class="oe_stat_button"
+                                icon="fa-money"
+                                invisible="agent_commission_bill_count == 0">
+                            <field name="agent_commission_bill_count" widget="statinfo" string="Commission"/>
+                        </button>
+                    </div>
+
+                    <widget name="web_ribbon" title="MOU Signed" bg_color="text-bg-success" invisible="not mou_signed"/>
+
+                    <div class="oe_title">
+                        <label for="unit_number" class="oe_edit_only"/>
+                        <h1>
+                            <field name="unit_number" placeholder="Unit Number" class="oe_inline"/>
+                        </h1>
+                        <h2>
+                            <field name="name" placeholder="e.g. Villa Marina Bay"/>
+                        </h2>
+                    </div>
+
+                    <group>
+                        <group string="Property Information">
+                            <field name="property_type_id" placeholder="Select type..."/>
+                            <field name="address" placeholder="Full address..."/>
+                            <field name="owner_id" placeholder="Select owner..."/>
+                            <field name="developer_id"
+                                   domain="[('is_builder', '=', True)]"
+                                   context="{'default_is_builder': True}"
+                                   required="1"
+                                   placeholder="Select developer..."/>
+                        </group>
+
+                        <group string="Important Dates">
+                            <field name="expiry_date" widget="date"/>
+                            <field name="a_contract_date" widget="date"/>
+                            <field name="handover_date" widget="date"/>
+                            <field name="mou_signed_date"
+                                   widget="date"
+                                   readonly="0"
+                                   invisible="not mou_signed"
+                                   class="text-success fw-bold"/>
+                            <field name="amenities" widget="many2many_tags" placeholder="Add amenities..."/>
+                            <field name="property_management"
+       widget="boolean_toggle"
+       invisible="status != 'sold' or not is_secondary"/>
+                        </group>
+
+                        <group>
+                            <field name="image" widget="image" class="oe_avatar"/>
+                        </group>
+                    </group>
+
+                    <group string="Financial Details">
+                        <group>
+                            <label for="price" string="Property Price" class="fw-bold text-primary"/>
+                            <div class="o_row">
+                                <field name="price" required="1" widget="monetary" class="oe_inline fs-4 text-success" nolabel="1"/>
+                            </div>
+                            <field name="commission_percent"
+                                   required="1"
+
+                                   placeholder="e.g. 5%"/>
+                            <label for="commission_amount" string="Commission Amount" class="fw-bold text-info"/>
+                            <div class="o_row">
+                                <field name="commission_amount"
+                                       widget="monetary"
+                                       readonly="1"
+                                       class="oe_inline fs-5 fw-bold text-info"
+                                       nolabel="1"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <!-- Hidden fields -->
+                    <field name="owner_name" invisible="1"/>
+                    <field name="agents_id" invisible="1"/>
+                    <field name="is_secondary" invisible="1"/>
+                    <field name="condition" invisible="1"/>
+                    <field name="mou_signed" readonly="1" invisible="1"/>
+
+
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description_text"
+                                   placeholder="Enter property description, features, and highlights..."
+                                   nolabel="1"/>
+                        </page>
+
+                        <page string="Floor Plans" name="floor_plans">
+                            <field name="image_gallery">
+                                <tree editable="bottom">
+                                    <field name="image" widget="image" options="{'size': [64, 64]}"/>
+                                    <field name="description" placeholder="Add image description..."/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Payment Plan" name="payment_plan">
+                            <field name="payment_plan_ids">
+                                <tree decoration-success="state == 'payment_confirmed'" editable="bottom">
+                                    <field name="description" placeholder="Payment milestone..."/>
+                                    <field name="commission_percent" />
+                                    <field name="commission_amount" widget="monetary"/>
+                                    <field name="due_date" widget="date"/>
+                                    <field name="reminder_day" column_invisible="1"/>
+                                    <button type="object"
+                                            name="action_payment_done"
+                                            class="btn-success"
+                                            icon="fa-check"
+                                            title="Mark as Paid"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'payment_confirmed'"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Agent Commission" name="agent_commission">
+                            <field name="agent_commission_ids">
+                                <tree editable="bottom">
+                                    <field name="agents_id" placeholder="Select agent..."/>
+                                    <field name="payment_type" widget="radio" options="{'horizontal': true}"/>
+
+                                    <field name="fixed_amount"
+                                           widget="monetary"
+                                           readonly="payment_type == 'percentage'"
+                                           required="payment_type == 'fixed'"
+                                           invisible="payment_type == 'percentage'"
+                                           placeholder="0.00"/>
+
+                                    <field name="commission_percent"
+
+                                           readonly="payment_type == 'fixed'"
+                                           required="payment_type == 'percentage'"
+                                           invisible="payment_type == 'fixed'"
+                                           placeholder="0%"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Cheque Details" name="cheque_detail_lines" invisible="not property_management">
+                            <field name="cheque_detail_lines">
+                                <tree editable="bottom">
+                                    <field name="cheque_date" />
+                                    <field name="cheque_number" />
+                                    <field name="cheque_amount"/>
+                                    <field name="status" />
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids" options="{'post_refresh': 'recipients'}"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+
+
+    <!-- Beautiful Kanban View -->
+    <record id="view_property_kanban" model="ir.ui.view">
+        <field name="name">real.estate.property.kanban</field>
+        <field name="model">real.estate.property</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="image"/>
+                <field name="price"/>
+                <field name="property_type_id"/>
+                <field name="city"/>
+                <field name="mou_signed"/>
+
+                <templates>
+                    <t t-name="kanban-box">
+                        <!-- Card: two columns, no inner boxes -->
+                        <div class="oe_kanban_global_click o_kanban_record"
+                             style="display:flex; align-items:center; gap:12px;">
+
+                            <!-- LEFT: image section (no extra box) -->
+                            <div style="flex:0 0 80px;">
+                                <img t-att-src="kanban_image('real.estate.property', 'image', record.id.raw_value)"
+                                     alt="Property"
+                                     style="width:80px; height:80px; object-fit:cover; border-radius:4px;"/>
+                            </div>
+
+                            <!-- RIGHT: details section -->
+                            <div style="flex:1 1 auto; min-width:0;">
+                                <div class="fw-bold text-truncate">
+                                    <field name="name"/>
+                                </div>
+
+                                <div class="mt-1" style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <t t-if="record.mou_signed.raw_value">
+                                        <span class="badge text-bg-success">MOU Signed</span>
+                                    </t>
+                                </div>
+
+                                <div class="text-muted small mt-1" style="display:flex; gap:10px; flex-wrap:wrap;">
+                                    <span><i class="fa fa-home me-1"/> <field name="property_type_id"/></span>
+                                </div>
+
+                                <div class="fw-bold mt-1">
+                                    <field name="price" widget="monetary"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Enhanced Tree View -->
+    <record id="view_property_tree" model="ir.ui.view">
+        <field name="name">real.estate.property.tree</field>
+        <field name="model">real.estate.property</field>
+        <field name="arch" type="xml">
+            <tree string="Properties"
+                  decoration-success="status == 'sold'"
+                  decoration-info="status == 'reserved'"
+                  decoration-muted="status == 'rented'">
+                <field name="name"/>
+                <field name="unit_number" optional="show"/>
+                <field name="property_type_id"/>
+                <field name="developer_id" optional="hide"/>
+                <field name="city" optional="show"/>
+                <field name="status" widget="badge" decoration-success="status == 'sold'"/>
+                <field name="price" widget="monetary"/>
+                <field name="commission_amount" widget="monetary" optional="hide"/>
+                <field name="mou_signed" widget="boolean" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_property_search" model="ir.ui.view">
+        <field name="name">real.estate.property.search</field>
+        <field name="model">real.estate.property</field>
+        <field name="priority" eval="16"/>
+        <field name="arch" type="xml">
+            <search string="Search Properties">
+                <field name="name" string="Property"/>
+                <field name="unit_number"/>
+                <field name="city"/>
+                <field name="developer_id"/>
+                <field name="property_type_id"/>
+                <field name="status"/>
+                <field name="mou_signed_date"/>
+
+                <filter string="Available" name="filter_available" domain="[('status', '=', 'available')]"/>
+                <filter string="Reserved" name="filter_reserved" domain="[('status', '=', 'reserved')]"/>
+                <filter string="Sold" name="filter_sold" domain="[('status', '=', 'sold')]"/>
+                <filter string="Rented" name="filter_rented" domain="[('status', '=', 'rented')]"/>
+                <separator/>
+                <filter string="MOU Signed" name="filter_mou_signed" domain="[('mou_signed_date', '!=', False)]"/>
+                <filter string="Off-plan" name="filter_offplan" domain="[('property_type_id.is_off_plan', '=', True)]"/>
+                <filter string="Secondary" name="filter_secondary" domain="[('property_type_id.is_off_plan', '=', False)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'property_type_id'}"/>
+                    <filter string="Developer" name="group_developer" context="{'group_by': 'developer_id'}"/>
+                    <filter string="City" name="group_city" context="{'group_by': 'city'}"/>
+                    <filter string="Country" name="group_country" context="{'group_by': 'country_id'}"/>
+                    <filter string="MOU Month" name="group_mou_month" context="{'group_by': 'mou_signed_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Product Template Inheritance -->
+    <record id="view_product_template_form_inherit_real_estate" model="ir.ui.view">
+        <field name="name">product.template.form.real.estate.inherit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='taxes_id']" position="before">
+                <field name="property_id" invisible="detailed_type == 'service'"/>
+                <field name="x_developer_id" invisible="detailed_type == 'service'"/>
+                <field name="x_commission_percent" widget="percentage" invisible="detailed_type == 'service'"/>
+                <field name="x_commission_amount" widget="monetary" invisible="detailed_type == 'service'"/>
+                <field name="is_commission_product" invisible="0"/>
+            </xpath>
+            <xpath expr="//field[@name='list_price']" position="attributes">
+                <attribute name="string">Commission Price</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Product Variant Inheritance -->
+    <record id="view_product_product_form_inherit_real_estate" model="ir.ui.view">
+        <field name="name">product.product.form.real.estate.inherit</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='taxes_id']" position="before">
+                <field name="property_id" invisible="detailed_type == 'service'"/>
+                <field name="x_developer_id" invisible="detailed_type == 'service'"/>
+                <field name="x_commission_percent" widget="percentage" invisible="detailed_type == 'service'"/>
+                <field name="x_commission_amount" widget="monetary" readonly="1" invisible="detailed_type == 'service'"/>
+                <field name="is_commission_product" invisible="0"/>
+            </xpath>
+            <xpath expr="//field[@name='list_price']" position="attributes">
+                <attribute name="string">Commission Price</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

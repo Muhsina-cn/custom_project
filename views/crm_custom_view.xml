@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========== FORM VIEW CUSTOMIZATIONS ========== -->
+
+    <!-- Inherit Lead/Opportunity Form View -->
+    <record id="view_crm_lead_form_custom" model="ir.ui.view">
+        <field name="name">crm.lead.form.custom</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Change "Salesperson" label to "Agent" -->
+            <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="string">Agent</attribute>
+            </xpath>
+            <xpath expr="//sheet/group/group[5]/field[@name='user_id']" position="attributes">
+                <attribute name="string">Agent</attribute>
+            </xpath>
+
+            <!-- Hide Probability field -->
+            <xpath expr="//sheet/div/h2/div[@class='col-auto']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Change country placeholder to "Nationality" -->
+            <xpath expr="//field[@name='country_id']" position="attributes">
+                <attribute name="placeholder">Nationality</attribute>
+            </xpath>
+
+            <!-- Add hidden fields after type -->
+            <xpath expr="//field[@name='type']" position="after">
+                <field name="is_rent" invisible="1"/>
+                <field name="hide_property_fields" invisible="1"/>
+            </xpath>
+
+            <!-- Remove Source field from its original position -->
+            <xpath expr="//field[@name='source_id']" position="replace"/>
+
+            <!-- Add attractive Lead Type selector before Property Requirements -->
+            <xpath expr="//group" position="before">
+                <style>
+                    /* Lead Type Radio Button Styling */
+                    .lead-type-radio .o_radio_input {
+                        display: none;
+                    }
+
+                    .lead-type-radio .o_radio_item {
+                        display: inline-block;
+                        margin-right: 15px;
+                    }
+
+                    .lead-type-radio label {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 14px 32px;
+                        background: white;
+                        color: #4a5568;
+                        border: 2px solid #e2e8f0;
+                        border-radius: 12px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        font-size: 15px;
+                        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+                        position: relative;
+                    }
+
+                    .lead-type-radio label::before {
+                        content: "";
+                        width: 20px;
+                        height: 20px;
+                        border: 2px solid #cbd5e0;
+                        border-radius: 50%;
+                        transition: all 0.3s ease;
+                    }
+
+                    .lead-type-radio label:hover {
+                        border-color: #60a5fa;
+                        transform: translateY(-2px);
+                        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2);
+                    }
+
+                    .lead-type-radio .o_radio_input:checked + label {
+                        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+                        color: white;
+                        border-color: #3b82f6;
+                        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+                        transform: translateY(-2px);
+                    }
+
+                    .lead-type-radio .o_radio_input:checked + label::before {
+                        background: white;
+                        border-color: white;
+                        box-shadow: inset 0 0 0 4px #3b82f6;
+                    }
+
+                    /* Property Requirements Section Styling */
+                    .property-requirements-section {
+                        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+                        border: 1px solid #bae6fd;
+                        border-radius: 16px;
+                        padding: 24px;
+                        margin-bottom: 20px;
+                        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+                    }
+
+                    .property-requirements-section .o_group {
+                        margin-bottom: 0 !important;
+                    }
+
+                    /* Section Headers */
+                    .custom-section-header {
+                        color: #1e40af;
+                        font-size: 18px;
+                        font-weight: 700;
+                        margin-bottom: 20px;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        padding-bottom: 12px;
+                        border-bottom: 2px solid #93c5fd;
+                    }
+
+                    .custom-section-header i {
+                        color: #3b82f6;
+                        font-size: 22px;
+                    }
+
+                    /* Lead Type Banner */
+                    .lead-type-banner {
+                        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+                        border: none;
+                        border-left: 4px solid #3b82f6;
+                        border-radius: 12px;
+                        padding: 20px 24px;
+                        margin-bottom: 24px;
+                        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+                    }
+
+                    .lead-type-banner .fa-tag {
+                        color: #3b82f6;
+                        font-size: 24px;
+                    }
+
+                    .lead-type-label {
+                        color: #1e40af;
+                        font-size: 15px;
+                        font-weight: 600;
+                        margin-bottom: 12px;
+                        display: block;
+                    }
+
+                    /* Field Enhancements */
+                    .o_group .o_form_label {
+                        color: #475569;
+                        font-weight: 600;
+                    }
+
+                    /* Separator Styling */
+                    .o_horizontal_separator {
+                        color: #1e40af !important;
+                        font-size: 17px !important;
+                        font-weight: 600 !important;
+                        border-top: 2px solid #93c5fd !important;
+                        padding-top: 8px !important;
+                        margin-top: 24px !important;
+                        margin-bottom: 20px !important;
+                    }
+                </style>
+
+                <!-- Lead Type Selection Banner -->
+                <div class="lead-type-banner" invisible="hide_property_fields" role="region" aria-label="Lead Type Selection">
+                    <div style="display: flex; align-items: center; gap: 18px;">
+                        <i class="fa fa-tag fa-2x" title="Lead Type Icon"/>
+                        <div style="flex: 1;">
+                            <label class="lead-type-label" for="lead_type">Choose Transaction Type</label>
+                            <field name="lead_type" widget="radio" options="{'horizontal': true}" style="margin: 0;" class="lead-type-radio"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Property Requirements Section -->
+                <div class="property-requirements-section" invisible="hide_property_fields">
+                    <div class="custom-section-header">
+                        <i class="fa fa-home" title="Property Icon"/>
+                        <span>Property Requirements</span>
+                    </div>
+
+                    <group name="property_requirements">
+                        <group>
+                            <!-- Show only for Buy Leads -->
+<!--                            <field name="project_type_id"-->
+
+<!--                                   options="{'no_create': True}" invisible="1"/>-->
+                             <field name="project_type_ids"
+                                   invisible="lead_type == 'rent'"
+                                   options="{'no_create': True}" widget="many2many_tags"/>
+
+
+                            <field name="preferred_developer_id"
+                                   invisible="lead_type == 'rent'"/>
+
+                            <field name="preferred_developer_ids"
+                                   invisible="1"
+                                   widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+
+                            <field name="preferred_property_type"/>
+
+                            <!-- Preferred Rooms -->
+                            <label for="preferred_rooms_from" string="Preferred Rooms"/>
+                            <div class="o_row" style="align-items:center;">
+                                <field name="preferred_rooms_from" placeholder="From"/>
+                                <span style="margin: 0 8px; color: #94a3b8;">to</span>
+                                <field name="preferred_rooms_to" placeholder="To"/>
+                            </div>
+
+                            <!-- Preferred Size -->
+                            <label for="preferred_size_from" string="Preferred Size (Sq Ft)"/>
+                            <div class="o_row" style="align-items:center;">
+                                <field name="preferred_size_from" placeholder="Min"/>
+                                <span style="margin: 0 8px; color: #94a3b8;">to</span>
+                                <field name="preferred_size_to" placeholder="Max"/>
+                            </div>
+
+                            <field name="furnishing"/>
+                        </group>
+
+                        <group>
+                            <!-- Budget -->
+                            <label for="budget_from" string="Budget Range"/>
+                            <div class="o_row" style="align-items:center;">
+                                <field name="budget_from" placeholder="Min Budget"/>
+                                <span style="margin: 0 8px; color: #94a3b8;">to</span>
+                                <field name="budget_to" placeholder="Max Budget"/>
+                            </div>
+
+                            <field name="payment_method"/>
+                            <field name="source_id" string="Source of Lead"/>
+                        </group>
+                    </group>
+                </div>
+
+                <!-- Section Separator -->
+                <separator string="Customer &amp; Other Details"
+                           colspan="2"
+                           invisible="hide_property_fields"
+                           class="o_horizontal_separator"/>
+
+            </xpath>
+
+            <!-- Remove source_id from notebook if it exists -->
+            <xpath expr="//page[@name='lead']//field[@name='source_id']" position="replace"/>
+
+        </field>
+    </record>
+
+    <!-- ========== TREE VIEW CUSTOMIZATIONS ========== -->
+
+    <!-- Add lead_type field in tree view -->
+    <record id="view_crm_case_leads_tree_inherit_leadtype" model="ir.ui.view">
+        <field name="name">crm.lead.tree.lead.type</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree/field[@name='name']" position="after">
+                <field name="lead_type" string="Lead Type"
+                       widget="badge"
+                       decoration-success="lead_type == 'buy'"
+                       decoration-info="lead_type == 'rent'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ========== SEARCH/FILTER VIEW CUSTOMIZATIONS ========== -->
+
+    <!-- Add Buy/Rent filters to search view -->
+    <record id="view_crm_lead_filter_inherit_buy_rent" model="ir.ui.view">
+        <field name="name">crm.lead.search.buy.rent</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_leads_filter"/>
+        <field name="arch" type="xml">
+
+            <!-- Add filters after assigned_to_me -->
+            <xpath expr="//filter[@name='assigned_to_me']" position="after">
+                <separator/>
+                <filter name="buy_leads" string="Buy Leads"
+                        domain="[('lead_type','=','buy')]"/>
+                <filter name="rent_leads" string="Rent Leads"
+                        domain="[('lead_type','=','rent')]"/>
+            </xpath>
+
+            <!-- Add group by for Lead Type -->
+            <xpath expr="//filter[@name='salesperson']" position="after">
+                <filter name="group_by_lead_type" string="Lead Type"
+                        context="{'group_by': 'lead_type'}"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Add filters for Pipeline (Opportunities) -->
+    <record id="view_crm_opportunity_filter_inherit_buy_rent" model="ir.ui.view">
+        <field name="name">crm.opportunity.search.buy.rent</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+
+            <!-- Add Buy/Rent filters -->
+            <xpath expr="//filter[@name='assigned_to_me']" position="before">
+                <separator/>
+                <filter name="buy_opportunities" string="Buy Opportunities"
+                        domain="[('lead_type','=','buy')]"/>
+                <filter name="rent_opportunities" string="Rent Opportunities"
+                        domain="[('lead_type','=','rent')]"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ========== KANBAN VIEW CUSTOMIZATIONS ========== -->
+
+    <!-- Add lead_type indicator in kanban view -->
+    <record id="view_crm_lead_kanban_inherit_leadtype" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.lead.type</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban/field[@name='color']" position="after">
+                <field name="lead_type"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_kanban_content')]//strong" position="after">
+                <span t-if="record.lead_type.raw_value == 'buy'" class="badge bg-success ms-1">Buy</span>
+                <span t-if="record.lead_type.raw_value == 'rent'" class="badge bg-info ms-1">Rent</span>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

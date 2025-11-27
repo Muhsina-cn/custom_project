@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Invoice Report Template -->
+        <template id="report_invoice_document_custom" inherit_id="account.report_invoice_document">
+            <xpath expr="//t[@t-call='web.external_layout']" position="replace">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <!-- Header: Company Details and Tax Invoice -->
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <!-- Company Logo -->
+                                <t t-if="o.company_id.logo">
+                                    <img t-att-src="image_data_uri(o.company_id.logo)"
+                                         alt="Company Logo"
+                                         style="max-height: 150px; max-width: 350px; margin-bottom: 15px;"/>
+                                </t>
+                                <h4 class="mb-1" t-esc="o.company_id.name or ''"/>
+                                <div t-esc="o.company_id.phone or ''"/>
+                                <div t-esc="o.company_id.email or ''"/>
+                                <div>
+                                    <strong>TRN </strong>
+                                    <span t-esc="o.company_id.vat or ''"/>
+                                </div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <h3 class="text-uppercase mb-2">TAX INVOICE</h3>
+                                <div><strong># </strong><span t-esc="o.name or ''"/></div>
+                            </div>
+                        </div>
+
+
+                        <!-- Invoice Dates -->
+                        <div class="row mb-3">
+                            <div class="col-12 text-end">
+                                <div><strong>Invoice Date : </strong><span t-esc="o.invoice_date or ''"/></div>
+                                <div><strong>Due Date : </strong><span t-esc="o.invoice_date_due or ''"/></div>
+                            </div>
+                        </div>
+
+                        <!-- Bill To -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <h5>Bill To</h5>
+                                <div class="fw-bold" t-esc="o.partner_id.display_name"/>
+                                <div>
+                                    <strong>TRN </strong>
+                                    <span t-esc="o.partner_id.vat or ''"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Invoice Table -->
+                        <table class="table table-bordered">
+                            <thead style="background-color: black; color: white;">
+                                <tr>
+                                    <th style="width: 50%; background-color: black; color: white;">Details</th>
+                                    <th style="width: 15%; background-color: black; color: white;" class="text-center">Unit Net<br/>Price</th>
+                                    <th style="width: 15%; background-color: black; color: white;" class="text-center">Taxable<br/>Amount</th>
+                                    <th style="width: 10%; background-color: black; color: white;" class="text-center">Tax</th>
+                                    <th style="width: 10%; background-color: black; color: white;" class="text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o.invoice_line_ids" t-as="line">
+                                    <tr>
+                                        <td>
+                                            <div><strong>Agency Commission</strong></div>
+                                            <div>Project Name : <span t-field="line.product_id.name"/></div>
+                                            <div>Unit Number : <span t-field="line.product_id.property_id.unit_number"/></div>
+                                            <div>Client name: <span t-field="line.product_id.property_id.agents_id.name"/></div>
+                                            <div>Sales Date : <span t-field="line.product_id.property_id.mou_signed_date"/></div>
+                                            <div>Sales Price : AED <span t-esc="'{:,.2f}'.format(line.product_id.x_commission_amount or 0)"/></div>
+                                            <div>Commission Slab : <span t-field="line.product_id.list_price"/>%</div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span t-esc="'{:,.2f}'.format(line.product_id.x_commission_amount or 0)"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <span t-esc="'{:,.2f}'.format(line.price_subtotal)"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-if="line.tax_ids">
+                                                <span t-esc="'{:.2f}%'.format(line.tax_ids[0].amount)"/>
+                                            </t>
+                                            <t t-else="">
+                                                0.00%
+                                            </t>
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-esc="'{:,.2f}'.format(line.price_total)"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" class="text-right">
+                                        <strong>Sub Total</strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <strong><span t-esc="'{:,.2f}'.format(o.amount_untaxed)"/></strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <strong><span t-esc="'{:,.2f}'.format(o.amount_tax)"/></strong>
+                                    </td>
+                                    <td class="text-right">
+                                        <strong><span t-esc="'{:,.2f}'.format(o.amount_total)"/></strong>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- Totals Summary -->
+                        <div class="row mt-3">
+                            <div class="col-6 offset-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Total</strong></td>
+                                        <td class="text-right"><strong>AED <span t-esc="'{:,.2f}'.format(o.amount_total)"/></strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Balance Due</strong></td>
+                                        <td class="text-right"><strong>AED <span t-esc="'{:,.2f}'.format(o.amount_residual)"/></strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Bank Details -->
+                        <div class="mt-4">
+                            <h5>Bank Details</h5>
+                            <div><strong>Account Name : </strong><span t-esc="o.company_id.partner_id.name or ''"/></div>
+                            <div><strong>Bank Name : </strong><span t-esc="o.company_id.partner_id.bank_ids[0].bank_id.name if o.company_id.partner_id.bank_ids else ''"/></div>
+                            <div><strong>Account Number : </strong><span t-esc="o.company_id.partner_id.bank_ids[0].acc_number if o.company_id.partner_id.bank_ids else ''"/></div>
+                            <div><strong>IBAN Number : </strong><span t-esc="o.company_id.partner_id.bank_ids[0].acc_number if o.company_id.partner_id.bank_ids else ''"/></div>
+                            <div><strong>Currency : </strong><span t-esc="o.currency_id.name or 'AED'"/></div>
+                            <div><strong>Branch : </strong><span t-esc="o.company_id.partner_id.bank_ids[0].bank_id.street if o.company_id.partner_id.bank_ids else ''"/></div>
+                        </div>
+                    </div>
+                </t>
+            </xpath>
+        </template>
+    </data>
+</odoo>

@@ -1,0 +1,43 @@
+<odoo>
+
+     <record id="view_company_form_inherit_realestate_mc" model="ir.ui.view">
+        <field name="name">res.company.form.realestate.mc.inherit</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add after the company name field -->
+            <xpath expr="//field[@name='name']" position="after">
+                <group>
+                    <group>
+                        <field name="is_real_estate_company"/>
+                    <field name="is_mc_company"/>
+
+                    </group>
+
+                </group>
+            </xpath>
+             <xpath expr="//field[@name='partner_id']" position="before">
+                    <field name="payment_reminder_emails"
+                           placeholder="email1@example.com, email2@example.com"
+                           widget="email" invisible="is_mc_company"/>
+            </xpath>
+
+        </field>
+    </record>
+   <record id="view_partner_form_inherit_commission_bank" model="ir.ui.view">
+    <field name="name">res.partner.form.add.iban.branch</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_partner_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//sheet//group//group" position="inside">
+        <group string="Banking">
+          <field name="iban"/>
+          <field name="bank_branch"/>
+        </group>
+      </xpath>
+    </field>
+  </record>
+
+<!--&lt;!&ndash;  </record>-->
+</odoo>

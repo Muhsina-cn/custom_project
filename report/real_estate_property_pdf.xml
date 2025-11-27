@@ -1,0 +1,293 @@
+<odoo>
+    <template id="quicksol_estate.report_real_estate_property_pdf">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <!-- ===== HEADER ===== -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <h2 class="text-center mb-3"
+                                    style="color: #2c3e50; font-weight: bold; border-bottom: 3px solid #E46C0A; padding-bottom: 10px;">
+                                    Property Financial Report
+                                </h2>
+                            </div>
+                        </div>
+
+                        <!-- ===== FILTER INFORMATION ===== -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div style="background-color: #f8f9fa; padding: 15px; border-left: 4px solid #E46C0A; border-radius: 4px;">
+                                    <strong>Report Filters: </strong>
+                                    <span style="margin-left: 10px;">
+                                        <strong>Date From:</strong>
+                                        <span t-esc="filters.get('date_from', 'N/A')"/>
+                                    </span>
+                                    <span style="margin-left: 20px;">
+                                        <strong>Date To:</strong>
+                                        <span t-esc="filters.get('date_to', 'N/A')"/>
+                                    </span>
+                                    <t t-if="filters.get('property_type')">
+                                        <span style="margin-left: 20px;">
+                                            <strong>Property Type:</strong>
+                                            <span t-esc="filters.get('property_type')"/>
+                                        </span>
+                                    </t>
+                                    <t t-if="filters.get('status')">
+                                        <span style="margin-left: 20px;">
+                                            <strong>Status:</strong>
+                                            <span t-esc="filters.get('status')"/>
+                                        </span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===== MAIN REPORT TABLE ===== -->
+                        <t t-if="rows">
+                            <table class="table table-bordered"
+                                   style="width: 100%; border-collapse: collapse; font-size: 11px;">
+
+                                <!-- TABLE HEADER -->
+                                <thead>
+                                    <!-- Category Header Row -->
+                                    <tr style="background-color: #e8eaf6; color: #333;">
+                                        <th colspan="4"
+                                            style="border: 1px solid #ccc; padding: 8px; text-align: center; font-weight: bold;">
+                                            PROPERTY INFORMATION
+                                        </th>
+                                        <th colspan="2"
+                                            style="border: 1px solid #ccc; padding: 8px; text-align: center; background-color: #c8e6c9; font-weight: bold;">
+                                            INCOME
+                                        </th>
+                                        <th colspan="4"
+                                            style="border: 1px solid #ccc; padding: 8px; text-align: center; background-color: #ffcdd2; font-weight: bold;">
+                                            EXPENSE (AGENT COMMISSIONS)
+                                        </th>
+                                    </tr>
+
+                                    <!-- Column Header Row -->
+                                    <tr style="background-color: #f5f5f5; color: #333; font-weight: bold;">
+                                        <th style="border: 1px solid #ccc; padding: 8px; width: 18%;">Property Name</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px; width: 10%;">Type</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px; width: 12%;">Owner</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px; text-align: right; width: 10%;">Property Value</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px; text-align: right; width: 8%;">Comm. %</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px; text-align: right; width: 10%;">Income</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px; width: 12%;">Agent Name</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px; text-align: right; width: 7%;">Comm. %</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px; text-align: right; width: 8%;">Fixed Amt.</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px; text-align: right; width: 10%;">Settlement</th>
+                                    </tr>
+                                </thead>
+
+                                <!-- TABLE BODY -->
+                                <tbody>
+                                    <t t-foreach="rows" t-as="row">
+                                        <t t-set="agents_list" t-value="row.get('agents', [])"/>
+                                        <t t-set="agent_count" t-value="len(agents_list)"/>
+
+                                        <!-- Property rows with agent details -->
+                                        <t t-if="agent_count > 0">
+                                            <t t-foreach="agents_list" t-as="agent" t-foreach-index="agent_index">
+                                                <tr style="border-bottom: 1px solid #ddd;">
+                                                    <!-- Property details (only show on first agent row) -->
+                                                    <t t-if="agent_index == 0">
+                                                        <td t-att-rowspan="agent_count"
+                                                            style="border: 1px solid #ddd; padding: 8px; vertical-align: top; background-color: #f8f9fa;">
+                                                            <strong>
+                                                                <span t-esc="row.get('name', '')"/>
+                                                            </strong>
+
+                                                            <!-- RESELL TAG - on main row only, based on is_resell -->
+                                                            <t t-if="row.get('is_resell')">
+                                                                <br/>
+                                                                <span style="display: inline-block; background-color: #E46C0A; color: white; padding: 2px 6px; border-radius: 3px; font-size: 9px; font-weight: bold; margin-top: 4px;">
+                                                                    RESELL
+                                                                </span>
+                                                            </t>
+
+                                                            <!-- Extra info for resell: show Old vs New values -->
+                                                            <t t-if="row.get('resell_old_value') and row.get('resell_new_value')">
+                                                                <br/>
+<!--                                                                <span style="font-size: 9px; color:#555;">-->
+<!--                                                                    Old Value:-->
+<!--                                                                    <span t-esc="'{:,.2f}'.format(row.get('resell_old_value', 0.0))"/>-->
+<!--                                                                    →-->
+<!--                                                                    New Value:-->
+<!--                                                                    <span t-esc="'{:,.2f}'.format(row.get('resell_new_value', 0.0))"/>-->
+<!--                                                                </span>-->
+<!--                                                                <t t-if="row.get('resell_date')">-->
+<!--                                                                    <br/>-->
+<!--                                                                    <span style="font-size: 9px; color:#777;">-->
+<!--                                                                        Resell Date:-->
+<!--                                                                        <span t-esc="row.get('resell_date')"/>-->
+<!--                                                                    </span>-->
+<!--                                                                </t>-->
+                                                            </t>
+                                                        </td>
+                                                        <td t-att-rowspan="agent_count"
+                                                            style="border: 1px solid #ddd; padding: 8px; vertical-align: top; background-color: #f8f9fa;">
+                                                            <span t-esc="row.get('property_type', '')"/>
+                                                        </td>
+                                                        <td t-att-rowspan="agent_count"
+                                                            style="border: 1px solid #ddd; padding: 8px; vertical-align: top; background-color: #f8f9fa;">
+                                                            <span t-esc="row.get('owner', '')"/>
+                                                        </td>
+                                                        <td t-att-rowspan="agent_count"
+                                                            style="border: 1px solid #ddd; padding: 8px; text-align: right; vertical-align: top; background-color: #f8f9fa; font-weight: bold;">
+                                                            <span t-esc="'{:,.2f}'.format(row.get('property_value', 0.0))"/>
+                                                        </td>
+                                                        <td t-att-rowspan="agent_count"
+                                                            style="border: 1px solid #ddd; padding: 8px; text-align: right; vertical-align: top; background-color: #e8f5e9;">
+                                                            <span t-esc="'%.2f' % (row.get('commission_percent', 0.0),)"/>%
+                                                        </td>
+                                                        <td t-att-rowspan="agent_count"
+                                                            style="border: 1px solid #ddd; padding: 8px; text-align: right; vertical-align: top; background-color: #e8f5e9; font-weight: bold; color: #27ae60;">
+                                                            <span t-esc="'{:,.2f}'.format(row.get('income', 0.0))"/>
+                                                        </td>
+                                                    </t>
+
+                                                    <!-- Agent details (show for each agent) -->
+                                                    <td style="border: 1px solid #ddd; padding: 8px; background-color: #ffebee;">
+                                                        <span t-esc="agent.get('agent', '')"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #ddd; padding: 8px; text-align: right; background-color: #ffebee;">
+                                                        <span t-esc="'%.2f' % (agent.get('commission_percent', 0.0),)"/>%
+                                                    </td>
+                                                    <td style="border: 1px solid #ddd; padding: 8px; text-align: right; background-color: #ffebee;">
+                                                        <span t-esc="'{:,.2f}'.format(agent.get('commission_fixed', 0.0))"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #ddd; padding: 8px; text-align: right; background-color: #ffebee; font-weight: bold; color: #e74c3c;">
+                                                        <span t-esc="'{:,.2f}'.format(agent.get('settlement_amount', 0.0))"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+
+                                            <!-- Agent subtotal row -->
+                                            <tr style="background-color: #f5f5f5; font-weight: bold;">
+                                                <td colspan="9"
+                                                    style="border: 1px solid #ddd; padding: 8px; text-align: right;">
+                                                    Total Agent Settlement for this Property:
+                                                </td>
+                                                <td style="border: 1px solid #ddd; padding: 8px; text-align: right; background-color: #ffe0e0; color: #c62828;">
+                                                    <span t-esc="'{:,.2f}'.format(row.get('total_agent_settlement', 0.0))"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Property row without agents -->
+                                        <t t-else="">
+                                            <tr>
+                                                <td style="border: 1px solid #ddd; padding: 8px; background-color: #f8f9fa;">
+                                                    <strong>
+                                                        <span t-esc="row.get('name', '')"/>
+                                                    </strong>
+
+                                                    <!-- RESELL TAG - Now in property section -->
+                                                    <t t-if="row.get('is_resell')">
+                                                        <br/>
+                                                        <span style="display: inline-block; background-color: #E46C0A; color: white; padding: 2px 6px; border-radius: 3px; font-size: 9px; font-weight: bold; margin-top: 4px;">
+                                                            RESELL
+                                                        </span>
+                                                    </t>
+
+                                                    <!-- Old vs New for resell without agents -->
+                                                    <t t-if="row.get('resell_old_value') and row.get('resell_new_value')">
+                                                        <br/>
+                                                        <span style="font-size: 9px; color:#555;">
+                                                            Old Value:
+                                                            <span t-esc="'{:,.2f}'.format(row.get('resell_old_value', 0.0))"/>
+                                                            →
+                                                            New Value:
+                                                            <span t-esc="'{:,.2f}'.format(row.get('resell_new_value', 0.0))"/>
+                                                        </span>
+                                                        <t t-if="row.get('resell_date')">
+                                                            <br/>
+                                                            <span style="font-size: 9px; color:#777;">
+                                                                Resell Date:
+                                                                <span t-esc="row.get('resell_date')"/>
+                                                            </span>
+                                                        </t>
+                                                    </t>
+                                                </td>
+                                                <td style="border: 1px solid #ddd; padding: 8px; background-color: #f8f9fa;">
+                                                    <span t-esc="row.get('property_type', '')"/>
+                                                </td>
+                                                <td style="border: 1px solid #ddd; padding: 8px; background-color: #f8f9fa;">
+                                                    <span t-esc="row.get('owner', '')"/>
+                                                </td>
+                                                <td style="border: 1px solid #ddd; padding: 8px; text-align: right; background-color: #f8f9fa; font-weight: bold;">
+                                                    <span t-esc="'{:,.2f}'.format(row.get('property_value', 0.0))"/>
+                                                </td>
+                                                <td style="border: 1px solid #ddd; padding: 8px; text-align: right; background-color: #e8f5e9;">
+                                                    <span t-esc="'%.2f' % (row.get('commission_percent', 0.0),)"/>%
+                                                </td>
+                                                <td style="border: 1px solid #ddd; padding: 8px; text-align: right; background-color: #e8f5e9; font-weight: bold; color: #27ae60;">
+                                                    <span t-esc="'{:,.2f}'.format(row.get('income', 0.0))"/>
+                                                </td>
+                                                <td colspan="4"
+                                                    style="border: 1px solid #ddd; padding: 8px; text-align: center; color: #999; background-color: #fafafa;">
+                                                    No agents assigned
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Spacing row between properties -->
+                                        <tr style="height: 8px; background-color: white;">
+                                            <td colspan="10" style="border: none; padding: 0;"></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+
+                                <!-- TABLE FOOTER - GRAND TOTALS -->
+                                <tfoot>
+                                    <tr style="background-color: #e3f2fd; color: #333; font-weight: bold; font-size: 12px;">
+                                        <td colspan="5"
+                                            style="border: 1px solid #ccc; padding: 10px; text-align: right;">
+                                            GRAND TOTAL:
+                                        </td>
+                                        <td style="border: 1px solid #ccc; padding: 10px; text-align: right; background-color: #c8e6c9; font-weight: bold;">
+                                            <span t-esc="'{:,.2f}'.format(total_income)"/>
+                                        </td>
+                                        <td colspan="3"
+                                            style="border: 1px solid #ccc; padding: 10px; text-align: right;">
+                                            TOTAL SETTLEMENT:
+                                        </td>
+                                        <td style="border: 1px solid #ccc; padding: 10px; text-align: right; background-color: #ffcdd2; font-weight: bold;">
+                                            <span t-esc="'{:,.2f}'.format(total_settlement)"/>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Net Profit Row -->
+                                    <tr style="background-color: #f5f5f5; color: #333; font-weight: bold; font-size: 12px;">
+                                        <td colspan="9"
+                                            style="border: 1px solid #ccc; padding: 10px; text-align: right;">
+                                            NET PROFIT (Income - Settlement):
+                                        </td>
+                                        <td style="border: 1px solid #ccc; padding: 10px; text-align: right; background-color: #bbdefb; font-weight: bold;">
+                                            <span t-esc="'{:,.2f}'.format(total_income - total_settlement)"/>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </t>
+
+                        <!-- NO DATA MESSAGE -->
+                        <t t-else="">
+                            <div class="alert alert-warning text-center"
+                                 style="margin-top: 30px; padding: 20px; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px;">
+                                <strong>No Data Found!</strong>
+                                <p style="margin-top: 10px;">
+                                    No properties match the selected filters. Please adjust your filter criteria and try again.
+                                </p>
+                            </div>
+                        </t>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

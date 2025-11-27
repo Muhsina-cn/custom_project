@@ -1,0 +1,13 @@
+<odoo>
+    <!-- Off Plan -->
+    <record id="property_type_apartment" model="real.estate.property.type">
+        <field name="name">Off Plan</field>
+        <field name="is_off_plan" eval="True"/>
+    </record>
+
+    <!-- Secondary -->
+    <record id="property_type_house" model="real.estate.property.type">
+        <field name="name">Secondary</field>
+        <field name="is_off_plan" eval="False"/>
+    </record>
+</odoo>

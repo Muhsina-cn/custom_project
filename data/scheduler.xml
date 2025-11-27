@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- Keep your existing cron if you already use it -->
+  <record id="ir_cron_payment_reminder" model="ir.cron">
+    <field name="name">Send Payment Reminders</field>
+    <field name="model_id" ref="model_payment_plan_lines"/>
+    <field name="state">code</field>
+    <field name="code">model._cron_send_payment_reminders()</field>
+    <field name="interval_number">1</field>
+    <field name="interval_type">days</field>
+    <field name="numbercall">-1</field>
+    <field name="active">True</field>
+    <field name="doall">False</field>
+  </record>
+
+  <!-- ==========================
+       GENERAL PAYMENT PLAN REMINDER
+       Model: payment.plan.lines  (adjust if your model id differs)
+       ========================== -->
+<record id="email_template_payment_due_reminder" model="mail.template">
+  <field name="name">Payment Plan Reminder (General)</field>
+  <field name="model_id" ref="model_payment_plan_lines"/>
+  <field name="email_from">${object.env.company.email or object.env.user.email or ''}</field>
+  <field name="email_to">${ctx.get('recipient_email', '')}</field>
+  <field name="subject">Payment Plan – Reminder</field>
+
+  <field name="body_html" type="html">
+    <div style="font-family:Arial, sans-serif; padding:20px;">
+      <h3 style="margin:0 0 12px;">Payment Plan – Reminder</h3>
+
+      <p>Dear Team,</p>
+      <p>
+        This is a gentle reminder to check the property’s payment plan details
+        and ensure all payments and schedules are up to date.
+      </p>
+
+      <div style="background:#f8f9fa; padding:15px; border-left:4px solid #0d6efd; margin:18px 0;">
+        <p><strong>Property:</strong> ${ (object.property_id and object.property_id.display_name) or (object.name) or 'N/A' }</p>
+        <p><strong>Amount:</strong> ${ (hasattr(object, 'amount') and object.amount) or 'N/A' }</p>
+      </div>
+
+      <p style="margin-top:18px;">
+        Best regards,<br/>
+        <strong>${object.env.company.name}</strong>
+      </p>
+    </div>
+  </field>
+</record>
+
+  <!-- =================================
+       GENERAL CONTRACT / EXPIRY REMINDER
+       Model: real.estate.property (adjust module prefix and field names if needed)
+       ================================= -->
+<record id="email_template_contract_expiry_general" model="mail.template">
+  <field name="name">Contract/Expiry Reminder (General)</field>
+  <field name="model_id" ref="quicksol_estate.model_real_estate_property"/>
+  <field name="email_from">${object.env.company.email or object.env.user.email or ''}</field>
+  <field name="email_to">${ctx.get('recipient_email', '')}</field>
+  <field name="subject">Contract / Expiry – Reminder</field>
+
+  <field name="body_html" type="html">
+    <div style="font-family:Arial, sans-serif; padding:20px;">
+      <h3 style="margin:0 0 12px;">Contract / Expiry – Reminder</h3>
+
+      <p>Dear Team,</p>
+      <p>
+        This is a gentle reminder to review the property's contract and expiry information
+        and take the necessary action (renewal, closure, or follow-up).
+      </p>
+
+      <div style="background:#f8f9fa; padding:15px; border-left:4px solid #0d6efd; margin:18px 0;">
+        <p><strong>Property:</strong> ${object.display_name or object.name or 'N/A'}</p>
+        <p><strong>Commission Amount:</strong>
+          ${ (hasattr(object, 'commission_amount') and object.commission_amount) or 'N/A' }
+        </p>
+      </div>
+
+      <p style="margin-top:18px;">
+        Best regards,<br/>
+        <strong>${object.env.company.name}</strong>
+      </p>
+    </div>
+  </field>
+</record>
+
+</odoo>

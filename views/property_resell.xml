@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tree (list) view for history -->
+    <record id="view_real_estate_property_resell_tree" model="ir.ui.view">
+        <field name="name">real.estate.property.resell.tree</field>
+        <field name="model">real.estate.property.resell</field>
+        <field name="arch" type="xml">
+            <tree string="Resell History" decoration-muted="not sale_order_id" decoration-success="sale_order_id">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="old_owner_id"/>
+                <field name="new_owner_id"/>
+                <field name="current_value" widget="monetary"/>
+                <field name="new_value" widget="monetary"/>
+                <field name="f_contract_date" optional="hide"/>
+                <field name="i_contract_date" optional="hide"/>
+                <field name="sale_order_id" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form view for resell -->
+    <record id="view_real_estate_property_resell_form" model="ir.ui.view">
+        <field name="name">real.estate.property.resell.form</field>
+        <field name="model">real.estate.property.resell</field>
+        <field name="arch" type="xml">
+            <form string="Resell Property">
+                <sheet>
+                    <!-- Title Section -->
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" />
+                        <h1>
+                            <field name="property_id" readonly="1" placeholder="Select Property" options="{'no_create': True}"/>
+                        </h1>
+                        <h3 class="text-muted">
+                            <field name="name" placeholder="Resell Reference" readonly="1"/>
+                            <span invisible="not sale_order_id" class="ms-3">
+                                <i class="fa fa-check-circle text-success"/>
+                                <field name="sale_order_id" class="oe_inline"/>
+                            </span>
+                        </h3>
+                    </div>
+
+                    <!-- Ownership Transfer -->
+                    <group string="Ownership Transfer">
+                        <group>
+                            <label for="old_owner_id" string="From (Previous Owner)"/>
+                            <div class="o_row">
+                                <field name="old_owner_id" readonly="1" class="oe_inline"/>
+                            </div>
+                        </group>
+                        <group>
+                            <label for="new_owner_id" string="To (New Owner)" class="fw-bold"/>
+                            <div class="o_row">
+                                <field name="new_owner_id" placeholder="Select new owner..." class="oe_inline"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <!-- Financial Information -->
+                    <group string="Financial Information">
+                        <group string="Property Valuation">
+                            <field name="current_value" widget="monetary" readonly="1"
+                                   options="{'currency_field': 'currency_id'}"/>
+                            <field name="new_value" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   class="fw-bold"/>
+                        </group>
+                        <group string="Company Commission"
+      invisible = "id">
+    <field name="commission_percent" string="Company Commission %"/>
+    <field name="commission_amount"
+           widget="monetary"
+           readonly="1"
+           options="{'currency_field': 'currency_id'}"
+           class="o_field_monetary fw-bold text-success"
+           string="Company Commission Amount"/>
+</group>
+
+<group string="Previous Commission"
+       invisible = "not id"
+     >
+    <field name="commission_percent" string="Previous Commission %"/>
+    <field name="previous_commission_amount"
+           widget="monetary"
+           readonly="1"
+           options="{'currency_field': 'currency_id'}"
+           class="o_field_monetary fw-bold text-success"
+           string="Previous Commission Amount"/>
+</group>
+                    </group>
+
+                    <!-- Contract Dates -->
+                    <group string="Contract Details">
+                        <group>
+                            <field name="f_contract_date" widget="date"/>
+                        </group>
+                        <group>
+                            <field name="i_contract_date" widget="date"/>
+                        </group>
+                    </group>
+
+                    <!-- Agent Commission -->
+                    <notebook>
+                        <page string="Agent Commission">
+                            <field name="agent_line_ids">
+                                <tree editable="bottom" create="true" delete="true">
+                                    <field name="agents_id"
+                                           placeholder="Select agent..."
+                                           options="{'no_create_edit': True}"/>
+
+                                    <field name="payment_type" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="fixed_amount"
+                                           readonly="payment_type == 'percentage'"
+                                           required="payment_type == 'fixed'"
+                                           invisible="payment_type == 'percentage'"/>
+
+
+                                    <field name="commission_percent"
+
+                                           readonly="payment_type == 'fixed'"
+                                           required="payment_type == 'percentage'"
+                                           invisible="payment_type == 'fixed'"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- Chatter -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+
+                <!-- Footer Actions -->
+                <footer>
+                    <button string="Create Order"
+                            type="object"
+                            name="action_create_sale_order"
+                            class="btn-primary"
+                            invisible="sale_order_id"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for resell list/form -->
+    <record id="action_real_estate_property_resell" model="ir.actions.act_window">
+        <field name="name">Resell History</field>
+        <field name="res_model">real.estate.property.resell</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_real_estate_property_resell_tree"/>
+    </record>
+
+</odoo>

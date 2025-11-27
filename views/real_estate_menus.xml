@@ -1,0 +1,33 @@
+<odoo>
+    <menuitem id="menu_real_estate_root" name="Real Estate"
+              web_icon="quicksol_estate,static/description/property.png"
+              sequence="1"/>
+
+
+ <record id="action_show_developers" model="ir.actions.act_window">
+      <field name="name">Developers</field>
+      <field name="res_model">res.partner</field>
+      <field name="view_mode">tree,form</field>
+      <!-- Only show builder records -->
+      <field name="domain">[('is_builder','=',True)]</field>
+      <!-- When created from here, set the flag -->
+      <field name="context">{'default_is_builder': True}</field>
+  </record>
+   <record id="action_real_estate_reporting_wizard" model="ir.actions.act_window">
+        <field name="name">Real Estate Report</field>
+        <field name="res_model">real.estate.property.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_real_estate_property_report_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_real_estate_property" name="Properties" parent="menu_real_estate_root" action="action_property" sequence="10"/>
+    <menuitem id="menu_real_estate_developer" name="Developers" parent="menu_real_estate_root" action="action_show_developers" sequence="20"/>
+    <menuitem id="menu_real_estate_reporting" name="Reporting" parent="menu_real_estate_root" sequence="15"/>
+    <menuitem id="menu_real_estate_reporting_child" name="Reporting" parent="menu_real_estate_reporting" action="action_real_estate_reporting_wizard" sequence="15"/>
+<!--    <menuitem id="menu_real_estate_agent" name="Agents" parent="menu_real_estate_root" action="action_agent"/>-->
+<!--    <menuitem id="menu_real_estate_lease" name="Leases" parent="menu_real_estate_root" action="action_lease"/>-->
+<!--    <menuitem id="menu_real_estate_sale" name="Sales" parent="menu_real_estate_root" action="action_sale"/>-->
+<!--    <menuitem id="menu_real_estate_tenant" name="Tenants" parent="menu_real_estate_root" action="action_tenant"/>-->
+</odoo>
+
+
