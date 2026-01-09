@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Group used to enforce readonly access (globally or per selected models) -->
+    <record id="group_users_readonly" model="res.groups">
+        <field name="name">Readonly Access</field>
+        <field name="comment">Users in this group are forced to readonly for selected models (or all models if none selected).</field>
+    </record>
+</odoo>
+
