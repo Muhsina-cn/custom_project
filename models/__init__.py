@@ -9,3 +9,5 @@ from . import res_partner
 from . import custom_crm
 from . import property_resell
 from . import real_estate_property_report_wizard
+from . import res_users_readonly
+from . import readonly_access

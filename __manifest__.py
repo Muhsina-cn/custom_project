@@ -21,6 +21,7 @@ Key Features:
     'depends': ['web','base','product', 'sale_management', 'sale_project','sale','account','sh_project_document','crm'],
     'data': [
         'security/real_estate_security.xml',
+        'security/readonly_user_security.xml',
         'security/ir.model.access.csv',
         'data/property_type_data.xml',
         'data/scheduler.xml',
@@ -36,6 +37,7 @@ Key Features:
         'views/commission_invoice.xml',
         'views/crm_custom_view.xml',
         'views/res_partner.xml',
+        'views/res_users_readonly_views.xml',
         'report/proforma_invoice.xml',
         # 'report/wizard.xml',
         # 'report/property_commission_report.xml',
